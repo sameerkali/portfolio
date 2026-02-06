@@ -14,10 +14,15 @@ export const Companys = () => {
     {
       logo: "/byte_logo_shott.webp",
       name: "Byte Digital (2 Year)",
-      subs: "September 2023 - now",
+      subs: "September 2023 - December 2025",
       link: "https://byte-digital.com.au/"
     },
-  
+   {
+      logo: "/adventure_logo_shott.jpeg",
+      name: "Adventure",
+      subs: "January 2026 - now",
+      link: "https://adventurekk.com/"
+    },
 
   ];
   // Avatar Styles

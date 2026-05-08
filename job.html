@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Leads Dashboard - Frontend & Full Stack Engineering</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #0f172a; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); border-color: rgba(99, 102, 241, 0.4); }
+        .filter-btn { transition: all 0.2s ease; }
+        .filter-btn.active { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border-color: transparent; }
+        .gender-badge { font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+        .gender-male { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+        .gender-female { background: rgba(236, 72, 153, 0.2); color: #f472b6; border: 1px solid rgba(236,72,153,0.3); }
+        .gender-mixed { background: linear-gradient(90deg, rgba(59,130,246,0.2), rgba(236,72,153,0.2)); color: #c084fc; border: 1px solid rgba(192,132,252,0.3); }
+        .contact-row { transition: background 0.2s; }
+        .contact-row:hover { background: rgba(255,255,255,0.03); }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .stat-card { background: linear-gradient(135deg, rgba(99,102,241,0.1) 0%, rgba(139,92,246,0.1) 100%); }
+        .remote-badge { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+        .salary-badge { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+        .copy-btn { opacity: 0; transition: opacity 0.2s; }
+        .contact-row:hover .copy-btn { opacity: 1; }
+        .search-input:focus { box-shadow: 0 0 0 3px rgba(99,102,241,0.2); }
+    </style>
+<base target="_blank">
+</head>
+<body class="text-slate-200 min-h-screen">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 glass border-b border-slate-700/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                        <i class="fas fa-briefcase text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-white tracking-tight">Job Leads Dashboard</h1>
+                        <p class="text-xs text-slate-400">Frontend & Full Stack Engineering Opportunities</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
+                        <input type="text" id="searchInput" placeholder="Search companies, titles, contacts..." 
+                            class="search-input pl-9 pr-4 py-2 rounded-lg bg-slate-800/80 border border-slate-700 text-sm text-slate-200 placeholder-slate-500 focus:outline-none w-64">
+                    </div>
+                    <button onclick="exportData()" class="px-3 py-2 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white hover:border-slate-500 transition text-sm">
+                        <i class="fas fa-download mr-1"></i> Export
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+        <!-- Stats Row -->
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+            <div class="stat-card rounded-xl p-4 border border-slate-700/50">
+                <div class="text-2xl font-bold text-white">15</div>
+                <div class="text-xs text-slate-400 mt-1">Total Companies</div>
+            </div>
+            <div class="stat-card rounded-xl p-4 border border-slate-700/50">
+                <div class="text-2xl font-bold text-white">33</div>
+                <div class="text-xs text-slate-400 mt-1">Total Contacts</div>
+            </div>
+            <div class="stat-card rounded-xl p-4 border border-slate-700/50">
+                <div class="text-2xl font-bold text-blue-400">12</div>
+                <div class="text-xs text-slate-400 mt-1">Male Contacts</div>
+            </div>
+            <div class="stat-card rounded-xl p-4 border border-slate-700/50">
+                <div class="text-2xl font-bold text-pink-400">21</div>
+                <div class="text-xs text-slate-400 mt-1">Female Contacts</div>
+            </div>
+            <div class="stat-card rounded-xl p-4 border border-slate-700/50">
+                <div class="text-2xl font-bold text-green-400">2</div>
+                <div class="text-xs text-slate-400 mt-1">Remote Jobs</div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="glass rounded-xl p-4 mb-6">
+            <div class="flex flex-wrap items-center gap-4">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-filter text-slate-400 text-sm"></i>
+                    <span class="text-sm font-medium text-slate-300">Filters:</span>
+                </div>
+
+                <!-- Gender Filter -->
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Gender</span>
+                    <button onclick="setFilter('gender', 'all')" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-600 bg-slate-800 text-slate-300" data-filter="gender" data-value="all">All</button>
+                    <button onclick="setFilter('gender', 'Male')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-600 bg-slate-800 text-slate-300" data-filter="gender" data-value="Male">
+                        <i class="fas fa-mars mr-1"></i>Male
+                    </button>
+                    <button onclick="setFilter('gender', 'Female')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-600 bg-slate-800 text-slate-300" data-filter="gender" data-value="Female">
+                        <i class="fas fa-venus mr-1"></i>Female
+                    </button>
+                    <button onclick="setFilter('gender', 'Mixed')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-600 bg-slate-800 text-slate-300" data-filter="gender" data-value="Mixed">
+                        <i class="fas fa-venus-mars mr-1"></i>Mixed
+                    </button>
+                </div>
+
+                <div class="w-px h-6 bg-slate-700 hidden md:block"></div>
+
+                <!-- Job Type Filter -->
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Type</span>
+                    <button onclick="setFilter('type', 'all')" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-600 bg-slate-800 text-slate-300" data-filter="type" data-value="all">All</button>
+                    <button onclick="setFilter('type', 'Frontend')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-600 bg-slate-800 text-slate-300" data-filter="type" data-value="Frontend">Frontend</button>
+                    <button onclick="setFilter('type', 'Full Stack')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-600 bg-slate-800 text-slate-300" data-filter="type" data-value="Full Stack">Full Stack</button>
+                    <button onclick="setFilter('type', 'Senior')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-600 bg-slate-800 text-slate-300" data-filter="type" data-value="Senior">Senior+</button>
+                </div>
+
+                <div class="w-px h-6 bg-slate-700 hidden md:block"></div>
+
+                <!-- Location Filter -->
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Location</span>
+                    <button onclick="setFilter('location', 'all')" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-600 bg-slate-800 text-slate-300" data-filter="location" data-value="all">All</button>
+                    <button onclick="setFilter('location', 'Remote')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-600 bg-slate-800 text-slate-300" data-filter="location" data-value="Remote">
+                        <i class="fas fa-globe mr-1"></i>Remote
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active Filters Display -->
+            <div id="activeFilters" class="flex items-center gap-2 mt-3 pt-3 border-t border-slate-700/50 hidden">
+                <span class="text-xs text-slate-500">Active:</span>
+                <div id="filterTags" class="flex flex-wrap gap-2"></div>
+                <button onclick="clearAllFilters()" class="text-xs text-red-400 hover:text-red-300 ml-auto">
+                    <i class="fas fa-times mr-1"></i>Clear all
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Count -->
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-white">Opportunities <span id="resultCount" class="text-slate-400 text-sm font-normal">(15)</span></h2>
+            <div class="text-xs text-slate-500">Sorted by company name</div>
+        </div>
+
+        <!-- Cards Grid -->
+        <div id="cardsContainer" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+
+            <div class="card-hover glass rounded-xl p-5 animate-fade-in" data-company="aragon.ai" data-title="senior full stack engineer" data-gender="Male" data-type="Full Stack Senior+ Remote" data-location="Remote">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Aragon.ai</h3>
+                        <p class="text-sm text-indigo-400 font-medium">Senior Full Stack Engineer</p>
+                    </div>
+                    <span class="gender-badge gender-male">Male</span>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Full Stack</span><span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Senior+</span><span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Remote</span>
+                    <span class="remote-badge px-2 py-0.5 rounded-md text-xs font-medium"><i class="fas fa-globe mr-1"></i>Remote</span>
+                    <span class="salary-badge px-2 py-0.5 rounded-md text-xs font-medium"><i class="fas fa-dollar-sign mr-1"></i>$40K - $70K</span>
+                    <span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs"><i class="fas fa-clock mr-1"></i>3-5 years</span>
+                </div>
+
+                <div class="border-t border-slate-700/50 pt-3">
+                    <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Contacts (2)</div>
+                    <div class="space-y-1">
+                        
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-mars text-blue-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Chris Chan</span>
+                        <span class="gender-badge gender-male">Male</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:chris@aragon.ai" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="chris@aragon.ai"><i class="fas fa-envelope"></i></a>
+                        <a href="https://www.linkedin.com/in/chrisjoeychan/" target="_blank" class="text-slate-500 hover:text-indigo-400 transition"><i class="fab fa-linkedin"></i></a>
+                        <button onclick="copyToClipboard('chris@aragon.ai')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-mars text-blue-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Wesley</span>
+                        <span class="gender-badge gender-male">Male</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:Wesley@aragon.ai" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="Wesley@aragon.ai"><i class="fas fa-envelope"></i></a>
+                        <span class="text-slate-600"><i class="fab fa-linkedin"></i></span>
+                        <button onclick="copyToClipboard('Wesley@aragon.ai')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                    </div>
+                </div>
+
+                
+                
+            </div>
+
+            <div class="card-hover glass rounded-xl p-5 animate-fade-in" data-company="yipitdata" data-title="front-end software engineer" data-gender="Male" data-type="Frontend" data-location="Not specified">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">YipitData</h3>
+                        <p class="text-sm text-indigo-400 font-medium">Front-End Software Engineer</p>
+                    </div>
+                    <span class="gender-badge gender-male">Male</span>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Frontend</span>
+                    
+                    
+                    
+                </div>
+
+                <div class="border-t border-slate-700/50 pt-3">
+                    <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Contacts (2)</div>
+                    <div class="space-y-1">
+                        
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-mars text-blue-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Sgowda</span>
+                        <span class="gender-badge gender-male">Male</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:sgowda@yipitdata.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="sgowda@yipitdata.com"><i class="fas fa-envelope"></i></a>
+                        <span class="text-slate-600"><i class="fab fa-linkedin"></i></span>
+                        <button onclick="copyToClipboard('sgowda@yipitdata.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-mars text-blue-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Daniel</span>
+                        <span class="gender-badge gender-male">Male</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:daniel@yipitdata.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="daniel@yipitdata.com"><i class="fas fa-envelope"></i></a>
+                        <span class="text-slate-600"><i class="fab fa-linkedin"></i></span>
+                        <button onclick="copyToClipboard('daniel@yipitdata.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                    </div>
+                </div>
+
+                
+                
+            </div>
+
+            <div class="card-hover glass rounded-xl p-5 animate-fade-in" data-company="the impact brands" data-title="front-end developer" data-gender="Female" data-type="Frontend Remote" data-location="Remote">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">The Impact Brands</h3>
+                        <p class="text-sm text-indigo-400 font-medium">Front-End Developer</p>
+                    </div>
+                    <span class="gender-badge gender-female">Female</span>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Frontend</span><span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Remote</span>
+                    <span class="remote-badge px-2 py-0.5 rounded-md text-xs font-medium"><i class="fas fa-globe mr-1"></i>Remote</span>
+                    
+                    
+                </div>
+
+                <div class="border-t border-slate-700/50 pt-3">
+                    <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Contacts (3)</div>
+                    <div class="space-y-1">
+                        
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Justina</span>
+                        <span class="gender-badge gender-female">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:justina@theimpactbrands.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="justina@theimpactbrands.com"><i class="fas fa-envelope"></i></a>
+                        <span class="text-slate-600"><i class="fab fa-linkedin"></i></span>
+                        <button onclick="copyToClipboard('justina@theimpactbrands.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Ramune</span>
+                        <span class="gender-badge gender-female">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:Ramune@theimpactbrands.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="Ramune@theimpactbrands.com"><i class="fas fa-envelope"></i></a>
+                        <span class="text-slate-600"><i class="fab fa-linkedin"></i></span>
+                        <button onclick="copyToClipboard('Ramune@theimpactbrands.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Urte</span>
+                        <span class="gender-badge gender-female">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:Urte@theimpactbrands.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="Urte@theimpactbrands.com"><i class="fas fa-envelope"></i></a>
+                        <span class="text-slate-600"><i class="fab fa-linkedin"></i></span>
+                        <button onclick="copyToClipboard('Urte@theimpactbrands.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                    </div>
+                </div>
+
+                <a href="https://theimpactbrands.com/careers/front-end-developer-remote-3/#applyNow" target="_blank" class="mt-3 inline-flex items-center gap-1 text-xs text-indigo-400 hover:text-indigo-300 transition"><i class="fas fa-external-link-alt"></i> View Job Posting</a>
+                
+            </div>
+
+            <div class="card-hover glass rounded-xl p-5 animate-fade-in" data-company="xpate" data-title="senior frontend developer" data-gender="Female" data-type="Frontend Senior+" data-location="Not specified">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">xpate</h3>
+                        <p class="text-sm text-indigo-400 font-medium">Senior Frontend Developer</p>
+                    </div>
+                    <span class="gender-badge gender-female">Female</span>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Frontend</span><span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Senior+</span>
+                    
+                    
+                    
+                </div>
+
+                <div class="border-t border-slate-700/50 pt-3">
+                    <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Contacts (3)</div>
+                    <div class="space-y-1">
+                        
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Anastasija Audrupe</span>
+                        <span class="gender-badge gender-female">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:anastasija.audrupe@xpate.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="anastasija.audrupe@xpate.com"><i class="fas fa-envelope"></i></a>
+                        <span class="text-slate-600"><i class="fab fa-linkedin"></i></span>
+                        <button onclick="copyToClipboard('anastasija.audrupe@xpate.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Karina Ignatovica</span>
+                        <span class="gender-badge gender-female">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:Karina.Ignatovica@xpate.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="Karina.Ignatovica@xpate.com"><i class="fas fa-envelope"></i></a>
+                        <span class="text-slate-600"><i class="fab fa-linkedin"></i></span>
+                        <button onclick="copyToClipboard('Karina.Ignatovica@xpate.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Tatiana Fominykh</span>
+                        <span class="gender-badge gender-female">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:TatianaFominykh@xpate.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="TatianaFominykh@xpate.com"><i class="fas fa-envelope"></i></a>
+                        <span class="text-slate-600"><i class="fab fa-linkedin"></i></span>
+                        <button onclick="copyToClipboard('TatianaFominykh@xpate.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                    </div>
+                </div>
+
+                <a href="https://himalayas.app/companies/xpate/jobs/senior-frontend-developer-8435283242" target="_blank" class="mt-3 inline-flex items-center gap-1 text-xs text-indigo-400 hover:text-indigo-300 transition"><i class="fas fa-external-link-alt"></i> View Job Posting</a>
+                
+            </div>
+
+            <div class="card-hover glass rounded-xl p-5 animate-fade-in" data-company="drivetrain" data-title="frontend engineer" data-gender="Mixed" data-type="Frontend" data-location="Not specified">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Drivetrain</h3>
+                        <p class="text-sm text-indigo-400 font-medium">Frontend Engineer</p>
+                    </div>
+                    <span class="gender-badge gender-mixed">Mixed</span>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Frontend</span>
+                    
+                    
+                    
+                </div>
+
+                <div class="border-t border-slate-700/50 pt-3">
+                    <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Contacts (4)</div>
+                    <div class="space-y-1">
+                        
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Ashwathy Philip</span>
+                        <span class="gender-badge gender-mixed">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:ashwathy.philip@drivetrain.ai" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="ashwathy.philip@drivetrain.ai"><i class="fas fa-envelope"></i></a>
+                        <span class="text-slate-600"><i class="fab fa-linkedin"></i></span>
+                        <button onclick="copyToClipboard('ashwathy.philip@drivetrain.ai')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Swapna Thomas</span>
+                        <span class="gender-badge gender-mixed">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:Swapna.Thomas@drivetrain.ai" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="Swapna.Thomas@drivetrain.ai"><i class="fas fa-envelope"></i></a>
+                        <span class="text-slate-600"><i class="fab fa-linkedin"></i></span>
+                        <button onclick="copyToClipboard('Swapna.Thomas@drivetrain.ai')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Gayatri Gaidhani</span>
+                        <span class="gender-badge gender-mixed">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:Gayatri.Gaidhani@drivetrain.ai" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="Gayatri.Gaidhani@drivetrain.ai"><i class="fas fa-envelope"></i></a>
+                        <span class="text-slate-600"><i class="fab fa-linkedin"></i></span>
+                        <button onclick="copyToClipboard('Gayatri.Gaidhani@drivetrain.ai')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-mars text-blue-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Usama Sheriff</span>
+                        <span class="gender-badge gender-mixed">Male</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:usama.sheriff@drivetrain.ai" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="usama.sheriff@drivetrain.ai"><i class="fas fa-envelope"></i></a>
+                        <span class="text-slate-600"><i class="fab fa-linkedin"></i></span>
+                        <button onclick="copyToClipboard('usama.sheriff@drivetrain.ai')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                    </div>
+                </div>
+
+                
+                
+            </div>
+
+            <div class="card-hover glass rounded-xl p-5 animate-fade-in" data-company="weave hq" data-title="senior frontend engineer" data-gender="Mixed" data-type="Frontend Senior+" data-location="Not specified">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Weave HQ</h3>
+                        <p class="text-sm text-indigo-400 font-medium">Senior Frontend Engineer</p>
+                    </div>
+                    <span class="gender-badge gender-mixed">Mixed</span>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Frontend</span><span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Senior+</span>
+                    
+                    
+                    
+                </div>
+
+                <div class="border-t border-slate-700/50 pt-3">
+                    <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Contacts (4)</div>
+                    <div class="space-y-1">
+                        
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Taylor Knudson</span>
+                        <span class="gender-badge gender-mixed">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:taylor.knudson@getweave.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="taylor.knudson@getweave.com"><i class="fas fa-envelope"></i></a>
+                        <span class="text-slate-600"><i class="fab fa-linkedin"></i></span>
+                        <button onclick="copyToClipboard('taylor.knudson@getweave.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Supriya Singh</span>
+                        <span class="gender-badge gender-mixed">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:Supriya.Singh@getweave.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="Supriya.Singh@getweave.com"><i class="fas fa-envelope"></i></a>
+                        <span class="text-slate-600"><i class="fab fa-linkedin"></i></span>
+                        <button onclick="copyToClipboard('Supriya.Singh@getweave.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Susannah Holiman</span>
+                        <span class="gender-badge gender-mixed">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:Susannah.Holiman@getweave.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="Susannah.Holiman@getweave.com"><i class="fas fa-envelope"></i></a>
+                        <span class="text-slate-600"><i class="fab fa-linkedin"></i></span>
+                        <button onclick="copyToClipboard('Susannah.Holiman@getweave.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-mars text-blue-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Sandeep Dhara</span>
+                        <span class="gender-badge gender-mixed">Male</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:sandeep.dhara@getweave.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="sandeep.dhara@getweave.com"><i class="fas fa-envelope"></i></a>
+                        <span class="text-slate-600"><i class="fab fa-linkedin"></i></span>
+                        <button onclick="copyToClipboard('sandeep.dhara@getweave.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                    </div>
+                </div>
+
+                
+                
+            </div>
+
+            <div class="card-hover glass rounded-xl p-5 animate-fade-in" data-company="netomi" data-title="sde ii - frontend" data-gender="Female" data-type="Frontend" data-location="Not specified">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Netomi</h3>
+                        <p class="text-sm text-indigo-400 font-medium">SDE II - Frontend</p>
+                    </div>
+                    <span class="gender-badge gender-female">Female</span>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Frontend</span>
+                    
+                    
+                    
+                </div>
+
+                <div class="border-t border-slate-700/50 pt-3">
+                    <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Contacts (3)</div>
+                    <div class="space-y-1">
+                        
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Shilpi Sardana</span>
+                        <span class="gender-badge gender-female">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:shilpi@netomi.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="shilpi@netomi.com"><i class="fas fa-envelope"></i></a>
+                        <a href="https://www.linkedin.com/in/shilpisardana/" target="_blank" class="text-slate-500 hover:text-indigo-400 transition"><i class="fab fa-linkedin"></i></a>
+                        <button onclick="copyToClipboard('shilpi@netomi.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Anchal</span>
+                        <span class="gender-badge gender-female">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:Anchal@netomi.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="Anchal@netomi.com"><i class="fas fa-envelope"></i></a>
+                        <span class="text-slate-600"><i class="fab fa-linkedin"></i></span>
+                        <button onclick="copyToClipboard('Anchal@netomi.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Prachi</span>
+                        <span class="gender-badge gender-female">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:Prachi@netomi.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="Prachi@netomi.com"><i class="fas fa-envelope"></i></a>
+                        <span class="text-slate-600"><i class="fab fa-linkedin"></i></span>
+                        <button onclick="copyToClipboard('Prachi@netomi.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                    </div>
+                </div>
+
+                
+                
+            </div>
+
+            <div class="card-hover glass rounded-xl p-5 animate-fade-in" data-company="buildbear labs" data-title="frontend web development senior engineer" data-gender="Male" data-type="Frontend Senior+" data-location="Not specified">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">BuildBear Labs</h3>
+                        <p class="text-sm text-indigo-400 font-medium">Frontend Web Development Senior Engineer</p>
+                    </div>
+                    <span class="gender-badge gender-male">Male</span>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Frontend</span><span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Senior+</span>
+                    
+                    
+                    
+                </div>
+
+                <div class="border-t border-slate-700/50 pt-3">
+                    <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Contacts (2)</div>
+                    <div class="space-y-1">
+                        
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-mars text-blue-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Kasun Peiris</span>
+                        <span class="gender-badge gender-male">Male</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:kasun@karapincha.io" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="kasun@karapincha.io"><i class="fas fa-envelope"></i></a>
+                        <a href="https://www.linkedin.com/in/khpeiris/" target="_blank" class="text-slate-500 hover:text-indigo-400 transition"><i class="fab fa-linkedin"></i></a>
+                        <button onclick="copyToClipboard('kasun@karapincha.io')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-mars text-blue-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Aswin Raj</span>
+                        <span class="gender-badge gender-male">Male</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:aswinraj@buildbear.io" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="aswinraj@buildbear.io"><i class="fas fa-envelope"></i></a>
+                        <a href="https://www.linkedin.com/in/aswinrajkailath/" target="_blank" class="text-slate-500 hover:text-indigo-400 transition"><i class="fab fa-linkedin"></i></a>
+                        <button onclick="copyToClipboard('aswinraj@buildbear.io')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                    </div>
+                </div>
+
+                
+                
+            </div>
+
+            <div class="card-hover glass rounded-xl p-5 animate-fade-in" data-company="graphaware" data-title="senior software engineer - frontend" data-gender="Female" data-type="Frontend Senior+" data-location="Not specified">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">GraphAware</h3>
+                        <p class="text-sm text-indigo-400 font-medium">Senior Software Engineer - Frontend</p>
+                    </div>
+                    <span class="gender-badge gender-female">Female</span>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Frontend</span><span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Senior+</span>
+                    
+                    
+                    
+                </div>
+
+                <div class="border-t border-slate-700/50 pt-3">
+                    <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Contacts (2)</div>
+                    <div class="space-y-1">
+                        
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Veronika Srncova</span>
+                        <span class="gender-badge gender-female">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:veronika@peoplex.work" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="veronika@peoplex.work"><i class="fas fa-envelope"></i></a>
+                        <a href="https://www.linkedin.com/in/veronikasrncova/" target="_blank" class="text-slate-500 hover:text-indigo-400 transition"><i class="fab fa-linkedin"></i></a>
+                        <button onclick="copyToClipboard('veronika@peoplex.work')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Andrea Evangelista</span>
+                        <span class="gender-badge gender-female">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:andrea@graphaware.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="andrea@graphaware.com"><i class="fas fa-envelope"></i></a>
+                        <a href="https://www.linkedin.com/in/andrea-evangelista-34a8a1146/" target="_blank" class="text-slate-500 hover:text-indigo-400 transition"><i class="fab fa-linkedin"></i></a>
+                        <button onclick="copyToClipboard('andrea@graphaware.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                    </div>
+                </div>
+
+                
+                
+            </div>
+
+            <div class="card-hover glass rounded-xl p-5 animate-fade-in" data-company="unifonic" data-title="senior frontend engineer" data-gender="Female" data-type="Frontend Senior+" data-location="Not specified">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Unifonic</h3>
+                        <p class="text-sm text-indigo-400 font-medium">Senior Frontend Engineer</p>
+                    </div>
+                    <span class="gender-badge gender-female">Female</span>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Frontend</span><span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Senior+</span>
+                    
+                    
+                    
+                </div>
+
+                <div class="border-t border-slate-700/50 pt-3">
+                    <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Contacts (2)</div>
+                    <div class="space-y-1">
+                        
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Dania Hawi</span>
+                        <span class="gender-badge gender-female">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:dalhawi@unifonic.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="dalhawi@unifonic.com"><i class="fas fa-envelope"></i></a>
+                        <a href="https://www.linkedin.com/in/dania-hawi/" target="_blank" class="text-slate-500 hover:text-indigo-400 transition"><i class="fab fa-linkedin"></i></a>
+                        <button onclick="copyToClipboard('dalhawi@unifonic.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Raghad Alshahrani</span>
+                        <span class="gender-badge gender-female">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:ralshahrani@unifonic.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="ralshahrani@unifonic.com"><i class="fas fa-envelope"></i></a>
+                        <a href="https://www.linkedin.com/in/raghad-alshahrani-b821a0213/" target="_blank" class="text-slate-500 hover:text-indigo-400 transition"><i class="fab fa-linkedin"></i></a>
+                        <button onclick="copyToClipboard('ralshahrani@unifonic.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                    </div>
+                </div>
+
+                
+                
+            </div>
+
+            <div class="card-hover glass rounded-xl p-5 animate-fade-in" data-company="hostaway" data-title="staff engineer - react & node.js" data-gender="Female" data-type="Senior+" data-location="Not specified">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Hostaway</h3>
+                        <p class="text-sm text-indigo-400 font-medium">Staff Engineer - React & Node.js</p>
+                    </div>
+                    <span class="gender-badge gender-female">Female</span>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Senior+</span>
+                    
+                    
+                    
+                </div>
+
+                <div class="border-t border-slate-700/50 pt-3">
+                    <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Contacts (2)</div>
+                    <div class="space-y-1">
+                        
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Khrystyna</span>
+                        <span class="gender-badge gender-female">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:khrystyna@hostaway.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="khrystyna@hostaway.com"><i class="fas fa-envelope"></i></a>
+                        <a href="https://www.linkedin.com/in/khryshala/" target="_blank" class="text-slate-500 hover:text-indigo-400 transition"><i class="fab fa-linkedin"></i></a>
+                        <button onclick="copyToClipboard('khrystyna@hostaway.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-venus text-pink-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Hollie Austin</span>
+                        <span class="gender-badge gender-female">Female</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:Hollie@hostaway.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="Hollie@hostaway.com"><i class="fas fa-envelope"></i></a>
+                        <a href="https://www.linkedin.com/in/hollie-austin-638416148/" target="_blank" class="text-slate-500 hover:text-indigo-400 transition"><i class="fab fa-linkedin"></i></a>
+                        <button onclick="copyToClipboard('Hollie@hostaway.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                    </div>
+                </div>
+
+                
+                
+            </div>
+
+            <div class="card-hover glass rounded-xl p-5 animate-fade-in" data-company="astreya" data-title="senior software engineer, front-end" data-gender="Male" data-type="Frontend Senior+" data-location="Not specified">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Astreya</h3>
+                        <p class="text-sm text-indigo-400 font-medium">Senior Software Engineer, Front-End</p>
+                    </div>
+                    <span class="gender-badge gender-male">Male</span>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Frontend</span><span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Senior+</span>
+                    
+                    
+                    
+                </div>
+
+                <div class="border-t border-slate-700/50 pt-3">
+                    <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Contacts (1)</div>
+                    <div class="space-y-1">
+                        
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-mars text-blue-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Varun Kuppili</span>
+                        <span class="gender-badge gender-male">Male</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:vkuppili@astreya.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="vkuppili@astreya.com"><i class="fas fa-envelope"></i></a>
+                        <a href="https://www.linkedin.com/in/varunkuppili/" target="_blank" class="text-slate-500 hover:text-indigo-400 transition"><i class="fab fa-linkedin"></i></a>
+                        <button onclick="copyToClipboard('vkuppili@astreya.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                    </div>
+                </div>
+
+                
+                <div class="mt-2 text-xs text-amber-400/80 bg-amber-400/10 px-2 py-1 rounded"><i class="fas fa-info-circle mr-1"></i>Varun is Director of Global Talent Acquisition at Astreya</div>
+            </div>
+
+            <div class="card-hover glass rounded-xl p-5 animate-fade-in" data-company="spellbrush" data-title="frontend engineer (anime games)" data-gender="Male" data-type="Frontend" data-location="Not specified">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Spellbrush</h3>
+                        <p class="text-sm text-indigo-400 font-medium">Frontend Engineer (Anime Games)</p>
+                    </div>
+                    <span class="gender-badge gender-male">Male</span>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Frontend</span>
+                    
+                    
+                    
+                </div>
+
+                <div class="border-t border-slate-700/50 pt-3">
+                    <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Contacts (1)</div>
+                    <div class="space-y-1">
+                        
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-mars text-blue-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Haitao Mao</span>
+                        <span class="gender-badge gender-male">Male</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:haitao@spellbrush.com" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="haitao@spellbrush.com"><i class="fas fa-envelope"></i></a>
+                        <a href="https://www.linkedin.com/in/haitao-mao-3a083528/" target="_blank" class="text-slate-500 hover:text-indigo-400 transition"><i class="fab fa-linkedin"></i></a>
+                        <button onclick="copyToClipboard('haitao@spellbrush.com')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                    </div>
+                </div>
+
+                
+                
+            </div>
+
+            <div class="card-hover glass rounded-xl p-5 animate-fade-in" data-company="flick (ray)" data-title="frontend developer" data-gender="Male" data-type="Frontend" data-location="Not specified">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Flick (Ray)</h3>
+                        <p class="text-sm text-indigo-400 font-medium">Frontend Developer</p>
+                    </div>
+                    <span class="gender-badge gender-male">Male</span>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Frontend</span>
+                    
+                    
+                    
+                </div>
+
+                <div class="border-t border-slate-700/50 pt-3">
+                    <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Contacts (1)</div>
+                    <div class="space-y-1">
+                        
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-mars text-blue-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Rui Wang (Ray)</span>
+                        <span class="gender-badge gender-male">Male</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:ray@flick.art" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="ray@flick.art"><i class="fas fa-envelope"></i></a>
+                        <a href="https://www.linkedin.com/in/ruiwang3/" target="_blank" class="text-slate-500 hover:text-indigo-400 transition"><i class="fab fa-linkedin"></i></a>
+                        <button onclick="copyToClipboard('ray@flick.art')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                    </div>
+                </div>
+
+                
+                
+            </div>
+
+            <div class="card-hover glass rounded-xl p-5 animate-fade-in" data-company="sirdab" data-title="sr. frontend engineer" data-gender="Male" data-type="Frontend Senior+" data-location="Not specified">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Sirdab</h3>
+                        <p class="text-sm text-indigo-400 font-medium">Sr. Frontend Engineer</p>
+                    </div>
+                    <span class="gender-badge gender-male">Male</span>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Frontend</span><span class="px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-300 text-xs">Senior+</span>
+                    
+                    
+                    
+                </div>
+
+                <div class="border-t border-slate-700/50 pt-3">
+                    <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Contacts (1)</div>
+                    <div class="space-y-1">
+                        
+                <div class="contact-row flex items-center justify-between py-2 px-3 rounded-lg">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-mars text-blue-400 text-xs"></i>
+                        <span class="text-sm text-slate-300">Naif Alzahri</span>
+                        <span class="gender-badge gender-male">Male</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="mailto:alzahri@sirdab.co" class="text-slate-500 hover:text-indigo-400 transition text-sm" title="alzahri@sirdab.co"><i class="fas fa-envelope"></i></a>
+                        <a href="https://www.linkedin.com/in/nayif/" target="_blank" class="text-slate-500 hover:text-indigo-400 transition"><i class="fab fa-linkedin"></i></a>
+                        <button onclick="copyToClipboard('alzahri@sirdab.co')" class="copy-btn text-slate-500 hover:text-green-400 transition text-sm" title="Copy email"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                    </div>
+                </div>
+
+                
+                <div class="mt-2 text-xs text-amber-400/80 bg-amber-400/10 px-2 py-1 rounded"><i class="fas fa-info-circle mr-1"></i>Start conversation with Salaam</div>
+            </div>
+
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-20">
+            <div class="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-search text-slate-600 text-2xl"></i>
+            </div>
+            <h3 class="text-lg font-medium text-slate-300">No results found</h3>
+            <p class="text-sm text-slate-500 mt-1">Try adjusting your filters or search query</p>
+        </div>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 px-4 py-3 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <i class="fas fa-check-circle text-green-400 mr-2"></i><span id="toastMsg">Copied!</span>
+    </div>
+
+    <script>
+        let activeFilters = {
+            gender: 'all',
+            type: 'all',
+            location: 'all'
+        };
+        let searchQuery = '';
+
+        function setFilter(category, value) {
+            activeFilters[category] = value;
+
+            // Update button states
+            document.querySelectorAll(`[data-filter="${category}"]`).forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.value === value) btn.classList.add('active');
+            });
+
+            updateActiveFiltersDisplay();
+            filterCards();
+        }
+
+        function updateActiveFiltersDisplay() {
+            const container = document.getElementById('filterTags');
+            const wrapper = document.getElementById('activeFilters');
+            container.innerHTML = '';
+
+            let hasActive = false;
+            Object.entries(activeFilters).forEach(([cat, val]) => {
+                if (val !== 'all') {
+                    hasActive = true;
+                    const tag = document.createElement('span');
+                    tag.className = 'px-2 py-1 rounded-md bg-indigo-500/20 text-indigo-300 text-xs border border-indigo-500/30';
+                    tag.innerHTML = `${cat}: ${val} <button onclick="setFilter('${cat}', 'all')" class="ml-1 hover:text-white"><i class="fas fa-times"></i></button>`;
+                    container.appendChild(tag);
+                }
+            });
+
+            if (searchQuery) {
+                hasActive = true;
+                const tag = document.createElement('span');
+                tag.className = 'px-2 py-1 rounded-md bg-indigo-500/20 text-indigo-300 text-xs border border-indigo-500/30';
+                tag.innerHTML = `search: "${searchQuery}" <button onclick="clearSearch()" class="ml-1 hover:text-white"><i class="fas fa-times"></i></button>`;
+                container.appendChild(tag);
+            }
+
+            wrapper.classList.toggle('hidden', !hasActive);
+        }
+
+        function clearAllFilters() {
+            activeFilters = { gender: 'all', type: 'all', location: 'all' };
+            searchQuery = '';
+            document.getElementById('searchInput').value = '';
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.value === 'all');
+            });
+
+            updateActiveFiltersDisplay();
+            filterCards();
+        }
+
+        function clearSearch() {
+            searchQuery = '';
+            document.getElementById('searchInput').value = '';
+            updateActiveFiltersDisplay();
+            filterCards();
+        }
+
+        function filterCards() {
+            const cards = document.querySelectorAll('#cardsContainer > div');
+            let visible = 0;
+
+            cards.forEach(card => {
+                const gender = card.dataset.gender;
+                const type = card.dataset.type;
+                const location = card.dataset.location;
+                const company = card.dataset.company;
+                const title = card.dataset.title;
+
+                let matches = true;
+
+                if (activeFilters.gender !== 'all') {
+                    if (activeFilters.gender === 'Mixed') {
+                        matches = matches && gender === 'Mixed';
+                    } else {
+                        matches = matches && (gender === activeFilters.gender || gender === 'Mixed');
+                    }
+                }
+
+                if (activeFilters.type !== 'all') {
+                    matches = matches && type.includes(activeFilters.type);
+                }
+
+                if (activeFilters.location !== 'all') {
+                    matches = matches && location === activeFilters.location;
+                }
+
+                if (searchQuery) {
+                    const q = searchQuery.toLowerCase();
+                    const text = (company + ' ' + title + ' ' + card.innerText).toLowerCase();
+                    matches = matches && text.includes(q);
+                }
+
+                card.style.display = matches ? '' : 'none';
+                if (matches) visible++;
+            });
+
+            document.getElementById('resultCount').textContent = `(${visible})`;
+            document.getElementById('emptyState').classList.toggle('hidden', visible > 0);
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            updateActiveFiltersDisplay();
+            filterCards();
+        });
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast(`Copied: ${text}`);
+            });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2000);
+        }
+
+        function exportData() {
+            const data = [];
+            document.querySelectorAll('#cardsContainer > div').forEach(card => {
+                if (card.style.display === 'none') return;
+                const company = card.querySelector('h3').textContent;
+                const title = card.querySelector('.text-indigo-400').textContent;
+                const contacts = [];
+                card.querySelectorAll('.contact-row').forEach(row => {
+                    const name = row.querySelector('.text-slate-300').textContent;
+                    const email = row.querySelector('a[href^="mailto:"]').getAttribute('href').replace('mailto:', '');
+                    contacts.push({name, email});
+                });
+                data.push({company, title, contacts});
+            });
+
+            let csv = 'Company,Title,Contact Name,Email\n';
+            data.forEach(d => {
+                d.contacts.forEach(c => {
+                    csv += `"${d.company}","${d.title}","${c.name}","${c.email}"\n`;
+                });
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'job-leads-export.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Exported to CSV!');
+        }
+    </script>
+</body>
+</html>

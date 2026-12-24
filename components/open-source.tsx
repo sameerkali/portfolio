@@ -71,9 +71,9 @@ export const OpenSourceHighlight = () => (
     data-cursor="See all PRs"
     target="_blank"
     rel="noopener noreferrer"
-    className="flex w-fit items-center gap-2.5 rounded-lg border border-amber-500/25 bg-amber-500/5 px-3 py-2 text-xs leading-snug text-foreground/85 transition-colors hover:border-amber-500/50 sm:text-[13px]"
+    className="flex w-fit items-center gap-2.5 rounded-lg border border-purple-500/25 bg-purple-500/5 px-3 py-2 text-xs leading-snug text-foreground/85 transition-colors hover:border-purple-500/50 sm:text-[13px]"
   >
-    <GitMerge aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-amber-600 dark:text-amber-400" />
+    <GitMerge aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-purple-600 dark:text-purple-400" />
     <span>
       <strong className="font-semibold text-foreground">
         Open source:  merged pull requests

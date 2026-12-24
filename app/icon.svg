@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .face { fill: #090b0c }
+    .eye { fill: #fff }
+    @media (prefers-color-scheme: dark) {
+      .face { fill: #fff }
+      .eye { fill: #090b0c }
+    }
+  </style>
+  <circle class="face" cx="16" cy="16" r="16"/>
+  <circle class="eye" cx="10.5" cy="13" r="3"/>
+  <circle class="eye" cx="21.5" cy="13" r="3"/>
+  <path d="M9.5 21.5q6.5 5 13 0" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+</svg>

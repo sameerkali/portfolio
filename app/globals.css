@@ -2,14 +2,73 @@
 @tailwind components;
 @tailwind utilities;
 
-body {  
-  background-color: #121212;
-  color: white;
-  
+@layer base {
+  :root {
+    color-scheme: light;
+    --background: 255 255 255;
+    --foreground: 9 11 12;
+    --muted: 241 243 243;
+    --muted-foreground: 95 111 115;
+    --border: 227 231 232;
+  }
+  .dark {
+    color-scheme: dark;
+    --background: 9 11 12;
+    --foreground: 249 251 251;
+    --muted: 34 41 43;
+    --muted-foreground: 156 168 171;
+    --border: 38 42 43;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  ::selection {
+    @apply bg-blue-500/20;
+  }
+  :focus-visible {
+    @apply rounded-sm outline outline-2 outline-offset-2 outline-blue-500;
+  }
 }
-html {
-  scroll-behavior: smooth;
+
+@layer components {
+  .inline-link {
+    @apply font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground;
+  }
+  .pill {
+    @apply inline-flex items-center rounded-full border border-border bg-muted/20 text-xs font-medium text-foreground/85 transition-colors;
+  }
 }
-::-webkit-scrollbar {
-  display: none;
+
+.blink {
+  animation: blink 5s infinite;
+}
+
+.cursor-label {
+  animation: cursor-label 0.2s ease-out;
+}
+
+/* The theme toggle draws its own circular reveal, so turn off the default cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@keyframes cursor-label {
+  from { opacity: 0; transform: translateX(-10px); }
+}
+@keyframes blink {
+  0%, 95%, 100% { transform: scaleY(1); }
+  97.5% { transform: scaleY(0.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -8,7 +8,7 @@ export const profile = {
 
 export const links = {
   call: "https://calendly.com/sameerkali/30min",
-  resume: "/resume.pdf",
+  resume: "https://drive.google.com/file/d/1V197d36xDDZ1tDH-_ewopJbyUBabHaUs/view?usp=sharing",
   email: "mailto:work.sameerfaridi@gmail.com",
   github: `https://github.com/${profile.github}`,
   linkedin: "https://www.linkedin.com/in/sameer-faridi",

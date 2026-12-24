@@ -31,6 +31,7 @@ export const ContactLinks = () => (
         href={links.resume}
         data-cursor="View PDF"
         target="_blank"
+        rel="noopener noreferrer"
         className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 transition-colors hover:bg-muted/60 focus-visible:rounded-full active:scale-95"
       >
         <FileText className="h-4 w-4" /> Resume
